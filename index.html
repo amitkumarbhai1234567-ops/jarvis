@@ -1,0 +1,48 @@
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis</title>
+<style>
+  body { background:#0b1020; color:#e8f0ff; font-family:sans-serif; text-align:center; padding:30px; }
+  h1 { color:#4fc3f7; }
+  #mic { width:120px; height:120px; border-radius:50%; border:none; background:#4fc3f7; font-size:40px; margin:30px; }
+  #mic.on { background:#ef5350; }
+  #box { font-size:20px; min-height:80px; }
+</style>
+</head>
+<body>
+<h1>JARVIS</h1>
+<button id="mic">🎤</button>
+<div id="box">माइक दबाइए और बोलिए</div>
+<script>
+const box = document.getElementById('box');
+const mic = document.getElementById('mic');
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+function bolo(text) {
+  box.innerText = text;
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'hi-IN';
+  speechSynthesis.speak(u);
+}
+
+function jawab(sawal) {
+  const s = sawal.toLowerCase();
+  if (s.includes('नमस्ते') || s.includes('हैलो')) return 'नमस्ते अमित, बताइए मैं क्या करूँ?';
+  if (s.includes('समय') || s.includes('टाइम')) return 'अभी समय है ' + new Date().toLocaleTimeString('hi-IN');
+  if (s.includes('तारीख') || s.includes('तारीख़')) return 'आज की तारीख़ है ' + new Date().toLocaleDateString('hi-IN');
+  return 'आपने कहा: ' + sawal + '. मैं अभी ये सीख रहा हूँ।';
+}
+
+if (!SR) {
+  box.innerText = 'ये ब्राउज़र आवाज़ नहीं समझता। Chrome में खोलिए।';
+} else {
+  const r = new SR();
+  r.lang = 'hi-IN';
+  r.onstart = () => { mic.classList.add('on'); box.innerText = 'सुन रहा हूँ...'; };
+  r.onend = () => mic.classList.remove('on');
+  r.onresult = (e) => bolo(jawab(e.results[0][0].transcript));
+  r.onerror = () => { box.innerText = 'कुछ गड़बड़ हुई, फिर कोशिश कीजिए।'; };
+  mic.onclick = () => r.start();
+}
